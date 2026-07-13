@@ -1,0 +1,24 @@
+version: '3.8'
+
+services:
+  trainer:
+    build:
+      context: ./model
+    volumes:
+      - ./data:/data
+      - ./triton:/output
+    environment:
+      - PYTHONUNBUFFERED=1
+
+  triton:
+    image: nvcr.io/nvidia/tritonserver:21.12-py3
+    ports:
+      - "8000:8000"
+      - "8001:8001"
+      - "8002:8002"
+    volumes:
+      - ./triton:/models
+      - ./model:/model_files
+    command: ["tritonserver", "--model-repository=/models", "--strict-model-config=false"]
+    depends_on:
+      - trainer
